@@ -1,0 +1,595 @@
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="mb-0 fw-semibold">
+      <i class="bi bi-people me-2 text-primary"></i>Users
+    </h4>
+    <small class="text-muted">Manage system users and their roles</small>
+  </div>
+  <button class="btn btn-primary" (click)="openAdd()">
+    <i class="bi bi-plus-lg me-1"></i>Add User
+  </button>
+</div>
+
+<!-- Filters -->
+<div class="card shadow-sm border-0 mb-3">
+  <div class="card-body py-2">
+    <div class="row g-2 align-items-center">
+      <div class="col-12 col-md-5">
+        <div class="input-group">
+          <span class="input-group-text bg-white border-end-0">
+            <i class="bi bi-search text-muted"></i>
+          </span>
+          <input
+            type="text"
+            class="form-control border-start-0 ps-0"
+            placeholder="Search by name, email or username..."
+            [value]="search"
+            (input)="search = $any($event.target).value; loadUsers(true)"
+          />
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <select
+          class="form-select"
+          [value]="filterStatus"
+          (change)="filterStatus = $any($event.target).value; loadUsers(true)"
+        >
+          <option value="all">All Status</option>
+          <option value="activ">Active</option>
+          <option value="inact">Inactive</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-4 text-md-end">
+        <span class="text-muted small">
+          {{ totalCount }} result{{ totalCount !== 1 ? "s" : "" }}
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Table -->
+<div class="card shadow-sm border-0 position-relative" style="overflow: hidden">
+  <app-loading [show]="loading"></app-loading>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th class="ps-4" style="width: 40px">#</th>
+          <th>
+            <app-sortable-header
+              label="Name"
+              column="firstName"
+              [sort]="sort"
+              (sortChange)="onSort($event)"
+            ></app-sortable-header>
+          </th>
+          <th class="d-none d-md-table-cell">
+            <app-sortable-header
+              label="Email"
+              column="email"
+              [sort]="sort"
+              (sortChange)="onSort($event)"
+            ></app-sortable-header>
+          </th>
+          <th class="d-none d-lg-table-cell">
+            <app-sortable-header
+              label="Username"
+              column="username"
+              [sort]="sort"
+              (sortChange)="onSort($event)"
+            ></app-sortable-header>
+          </th>
+          <th class="text-center">
+            <app-sortable-header
+              label="Status"
+              column="status"
+              [sort]="sort"
+              (sortChange)="onSort($event)"
+            ></app-sortable-header>
+          </th>
+          <th class="d-none d-lg-table-cell">Roles</th>
+          <th class="text-end pe-4">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let u of filtered; let i = index">
+          <td class="ps-4 text-muted small">{{ i + 1 }}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div
+                class="user-avatar bg-primary bg-opacity-10 text-primary rounded-circle"
+              >
+                {{ u.firstName.charAt(0) }}{{ u.lastName.charAt(0) }}
+              </div>
+              <div>
+                <div class="fw-medium">{{ u.firstName }} {{ u.lastName }}</div>
+                <small class="text-muted d-md-none">{{ u.email }}</small>
+              </div>
+            </div>
+          </td>
+          <td class="d-none d-md-table-cell text-muted small">
+            {{ u.email }}
+          </td>
+          <td class="d-none d-lg-table-cell text-muted small">
+            {{ u.userName }}
+          </td>
+          <td class="text-center">
+            <span
+              class="badge rounded-pill"
+              [ngClass]="(u.status | statusBadge).class"
+            >
+              {{ (u.status | statusBadge).label }}
+            </span>
+          </td>
+          <td class="d-none d-lg-table-cell">
+            <div class="d-flex flex-wrap gap-1">
+              <span
+                *ngFor="let role of u.userRoles"
+                class="badge bg-secondary bg-opacity-10 text-secondary"
+              >
+                {{ role.name }}
+              </span>
+              <span
+                *ngIf="!u.userRoles || u.userRoles.length === 0"
+                class="text-muted small"
+                >-</span
+              >
+            </div>
+          </td>
+          <td class="text-end pe-4">
+            <button
+              class="btn btn-sm btn-outline-secondary me-1"
+              (click)="openEdit(u)"
+              title="Edit"
+            >
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button
+              class="btn btn-sm btn-outline-danger"
+              (click)="delete(u.id)"
+              title="Delete"
+            >
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="filtered.length === 0">
+          <td colspan="7" class="text-center text-muted py-5">
+            <i class="bi bi-inbox fs-3 d-block mb-2"></i>No users found
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card-footer bg-white border-top">
+    <app-pagination
+      [currentPage]="pageNumber"
+      [totalPages]="totalPages"
+      [pageSize]="pageSize"
+      [totalCount]="totalCount"
+      (pageChange)="onPageChange($event)"
+      (pageSizeChange)="onPageSizeChange($event)"
+    ></app-pagination>
+  </div>
+</div>
+
+<!-- Modal -->
+<div
+  class="modal-backdrop fade show"
+  *ngIf="showModal"
+  (click)="showModal = false"
+></div>
+<div class="modal fade show d-block" *ngIf="showModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-semibold">
+          <i
+            class="bi {{
+              isEditMode ? 'bi-pencil-square' : 'bi-plus-circle'
+            }} me-2 text-primary"
+          ></i>
+          {{ isEditMode ? "Edit User" : "Add User" }}
+        </h5>
+        <button
+          type="button"
+          class="btn-close"
+          (click)="showModal = false"
+        ></button>
+      </div>
+      <div class="modal-body pt-3">
+        <!-- Tabs -->
+        <ul class="nav nav-tabs mb-3" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button
+              class="nav-link"
+              [class.active]="activeTab === 'details'"
+              (click)="activeTab = 'details'"
+              type="button"
+            >
+              <i class="bi bi-person me-1"></i>Details
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button
+              class="nav-link"
+              [class.active]="activeTab === 'roles'"
+              (click)="activeTab = 'roles'"
+              type="button"
+            >
+              <i class="bi bi-shield-check me-1"></i>Roles
+              <span
+                class="badge bg-primary rounded-pill ms-1"
+                *ngIf="selectedCount > 0"
+                >{{ selectedCount }}</span
+              >
+            </button>
+          </li>
+        </ul>
+
+        <!-- Details Tab -->
+        <div [hidden]="activeTab !== 'details'" [formGroup]="form">
+          <!-- General Error -->
+          <div
+            class="alert alert-danger py-2 d-flex align-items-center gap-2"
+            *ngIf="generalError"
+          >
+            <i class="bi bi-exclamation-circle-fill"></i>
+            <span>{{ generalError }}</span>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label fw-medium">
+                First Name <span class="text-danger">*</span>
+              </label>
+              <input
+                type="text"
+                class="form-control"
+                placeholder="John"
+                formControlName="firstName"
+                [class.is-invalid]="
+                  (f['firstName'].invalid && f['firstName'].touched) ||
+                  formErrors['firstname']
+                "
+              />
+              <div
+                class="invalid-feedback d-block"
+                *ngIf="f['firstName'].invalid && f['firstName'].touched"
+              >
+                First name is required
+              </div>
+              <div
+                class="invalid-feedback d-block"
+                *ngIf="formErrors['firstname']"
+              >
+                {{ formErrors["firstname"] }}
+              </div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-medium">Middle Name</label>
+              <input
+                type="text"
+                class="form-control"
+                placeholder="M."
+                formControlName="middleName"
+                [class.is-invalid]="formErrors['middlename']"
+              />
+              <div
+                class="invalid-feedback d-block"
+                *ngIf="formErrors['middlename']"
+              >
+                {{ formErrors["middlename"] }}
+              </div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-medium">
+                Last Name <span class="text-danger">*</span>
+              </label>
+              <input
+                type="text"
+                class="form-control"
+                placeholder="Doe"
+                formControlName="lastName"
+                [class.is-invalid]="
+                  (f['lastName'].invalid && f['lastName'].touched) ||
+                  formErrors['lastname']
+                "
+              />
+              <div
+                class="invalid-feedback d-block"
+                *ngIf="f['lastName'].invalid && f['lastName'].touched"
+              >
+                Last name is required
+              </div>
+              <div
+                class="invalid-feedback d-block"
+                *ngIf="formErrors['lastname']"
+              >
+                {{ formErrors["lastname"] }}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">
+                Email <span class="text-danger">*</span>
+              </label>
+              <input
+                type="email"
+                class="form-control"
+                placeholder="john.doe@example.com"
+                formControlName="email"
+                [class.is-invalid]="
+                  (f['email'].invalid && f['email'].touched) ||
+                  formErrors['email']
+                "
+              />
+              <div
+                class="invalid-feedback d-block"
+                *ngIf="f['email'].invalid && f['email'].touched"
+              >
+                Valid email is required
+              </div>
+              <div class="invalid-feedback d-block" *ngIf="formErrors['email']">
+                {{ formErrors["email"] }}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">
+                Username <span class="text-danger">*</span>
+              </label>
+              <input
+                type="text"
+                class="form-control"
+                placeholder="johndoe"
+                formControlName="userName"
+                [class.is-invalid]="
+                  (f['userName'].invalid && f['userName'].touched) ||
+                  formErrors['userName']
+                "
+              />
+              <div
+                class="invalid-feedback d-block"
+                *ngIf="f['userName'].invalid && f['userName'].touched"
+              >
+                Username is required
+              </div>
+              <div
+                class="invalid-feedback d-block"
+                *ngIf="formErrors['userName']"
+              >
+                {{ formErrors["userName"] }}
+              </div>
+            </div>
+            <div class="col-md-6" *ngIf="!isEditMode">
+              <label class="form-label fw-medium">
+                Password <span class="text-danger">*</span>
+              </label>
+              <div class="input-group">
+                <input
+                  [type]="showPassword ? 'text' : 'password'"
+                  class="form-control"
+                  placeholder="••••••••"
+                  formControlName="password"
+                  [class.is-invalid]="
+                    (f['password'].invalid && f['password'].touched) ||
+                    formErrors['password']
+                  "
+                />
+                <button
+                  class="btn btn-outline-secondary"
+                  type="button"
+                  (click)="togglePasswordVisibility()"
+                >
+                  <i
+                    class="bi"
+                    [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'"
+                  ></i>
+                </button>
+              </div>
+              <div
+                class="invalid-feedback d-block"
+                *ngIf="f['password'].invalid && f['password'].touched"
+              >
+                Password is required (min 6 characters)
+              </div>
+              <div
+                class="invalid-feedback d-block"
+                *ngIf="formErrors['password']"
+              >
+                {{ formErrors["password"] }}
+              </div>
+            </div>
+            <div class="col-md-6" *ngIf="!isEditMode">
+              <label class="form-label fw-medium">
+                Retype Password <span class="text-danger">*</span>
+              </label>
+              <div class="input-group">
+                <input
+                  [type]="showPassword ? 'text' : 'password'"
+                  class="form-control"
+                  placeholder="••••••••"
+                  formControlName="retypePassword"
+                  [class.is-invalid]="
+                    (f['retypePassword'].invalid &&
+                      f['retypePassword'].touched) ||
+                    (form.hasError('passwordMismatch') &&
+                      f['retypePassword'].touched)
+                  "
+                />
+                <button
+                  class="btn btn-outline-secondary"
+                  type="button"
+                  (click)="togglePasswordVisibility()"
+                >
+                  <i
+                    class="bi"
+                    [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'"
+                  ></i>
+                </button>
+              </div>
+              <div
+                class="invalid-feedback d-block"
+                *ngIf="
+                  f['retypePassword'].invalid && f['retypePassword'].touched
+                "
+              >
+                Please retype your password
+              </div>
+              <div
+                class="invalid-feedback d-block"
+                *ngIf="
+                  form.hasError('passwordMismatch') &&
+                  f['retypePassword'].touched
+                "
+              >
+                Passwords do not match
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="form-check form-switch">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="isActive"
+                  formControlName="isActive"
+                />
+                <label class="form-check-label" for="isActive">
+                  <span
+                    class="badge rounded-pill"
+                    [ngClass]="(f['isActive'].value | statusBadge).class"
+                  >
+                    {{ (f["isActive"].value | statusBadge).label }}
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Roles Tab -->
+        <div [hidden]="activeTab !== 'roles'">
+          <!-- Role Error -->
+          <div
+            class="alert alert-danger py-2 d-flex align-items-center gap-2 mb-3"
+            *ngIf="roleError"
+          >
+            <i class="bi bi-exclamation-circle-fill"></i>
+            <span>{{ roleError }}</span>
+          </div>
+
+          <!-- Search and Actions -->
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="input-group" style="max-width: 300px">
+              <span class="input-group-text bg-white border-end-0">
+                <i class="bi bi-search text-muted"></i>
+              </span>
+              <input
+                type="text"
+                class="form-control border-start-0 ps-0"
+                placeholder="Search roles..."
+                [value]="roleSearch"
+                (input)="roleSearch = $any($event.target).value"
+              />
+            </div>
+            <div class="btn-group btn-group-sm">
+              <button
+                type="button"
+                class="btn btn-outline-primary"
+                (click)="selectAllRoles()"
+                [disabled]="filteredRoles.length === 0"
+              >
+                <i class="bi bi-check-all me-1"></i>Select All
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                (click)="deselectAllRoles()"
+                [disabled]="selectedCount === 0"
+              >
+                <i class="bi bi-x-lg me-1"></i>Clear
+              </button>
+            </div>
+          </div>
+
+          <!-- Roles List -->
+          <div class="roles-list" style="max-height: 400px; overflow-y: auto">
+            <div
+              *ngFor="let role of filteredRoles"
+              class="role-item d-flex align-items-center gap-3 p-3 border rounded mb-2"
+              [class.selected]="isRoleSelected(role.id)"
+              (click)="toggleRole(role.id)"
+            >
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  [checked]="isRoleSelected(role.id)"
+                  [id]="'role-' + role.id"
+                  (click)="$event.stopPropagation()"
+                  (change)="toggleRole(role.id)"
+                />
+              </div>
+              <div class="flex-grow-1">
+                <label
+                  class="form-check-label fw-medium mb-0"
+                  [for]="'role-' + role.id"
+                  style="cursor: pointer"
+                >
+                  {{ role.name }}
+                </label>
+              </div>
+              <span
+                class="badge rounded-pill"
+                [ngClass]="(role.status | statusBadge).class"
+              >
+                {{ (role.status | statusBadge).label }}
+              </span>
+            </div>
+            <div
+              *ngIf="filteredRoles.length === 0"
+              class="text-center text-muted py-5"
+            >
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+              <span>No roles found</span>
+            </div>
+          </div>
+
+          <!-- Selected Count -->
+          <div
+            class="alert alert-info mt-3 mb-0 py-2"
+            *ngIf="selectedCount > 0"
+          >
+            <i class="bi bi-info-circle me-2"></i>
+            <strong>{{ selectedCount }}</strong> role{{
+              selectedCount !== 1 ? "s" : ""
+            }}
+            selected
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button
+          class="btn btn-light"
+          (click)="showModal = false"
+          [disabled]="saving"
+        >
+          Cancel
+        </button>
+        <button
+          class="btn btn-primary"
+          (click)="save()"
+          [disabled]="form.invalid || saving"
+        >
+          <span
+            *ngIf="saving"
+            class="spinner-border spinner-border-sm me-2"
+          ></span>
+          <i *ngIf="!saving" class="bi bi-check-lg me-1"></i>
+          {{ saving ? "Saving..." : isEditMode ? "Save Changes" : "Add User" }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

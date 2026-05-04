@@ -1,0 +1,189 @@
+<div class="modal-backdrop fade show" *ngIf="show" (click)="onClose()"></div>
+<div class="modal fade show d-block" *ngIf="show" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-semibold">
+          <i class="bi {{ isEditMode ? 'bi-pencil-square' : 'bi-plus-circle' }} me-2 text-primary"></i>
+          {{ isEditMode ? "Edit Module" : "Add Module" }}
+        </h5>
+        <button type="button" class="btn-close" (click)="onClose()"></button>
+      </div>
+      <div class="modal-body pt-3">
+        <!-- Tabs -->
+        <ul class="nav nav-tabs mb-3" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" [class.active]="activeTab === 'details'"
+              (click)="activeTab = 'details'" type="button">
+              <i class="bi bi-info-circle me-1"></i>Details
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" [class.active]="activeTab === 'permissions'"
+              (click)="activeTab = 'permissions'" type="button">
+              <i class="bi bi-shield-lock me-1"></i>Permissions
+              <span class="badge bg-primary rounded-pill ms-1" *ngIf="selectedCount > 0">{{ selectedCount }}</span>
+            </button>
+          </li>
+        </ul>
+
+        <!-- Details Tab -->
+        <div *ngIf="activeTab === 'details'" [formGroup]="form">
+          <div class="alert alert-danger py-2 d-flex align-items-center gap-2" *ngIf="generalError">
+            <i class="bi bi-exclamation-circle-fill"></i>
+            <span>{{ generalError }}</span>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-medium">Name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" placeholder="e.g. Inventory"
+              formControlName="name"
+              [class.is-invalid]="(f['name'].invalid && f['name'].touched) || formErrors['name']" />
+            <div class="invalid-feedback d-block" *ngIf="f['name'].invalid && f['name'].touched">
+              Name is required
+            </div>
+            <div class="invalid-feedback d-block" *ngIf="formErrors['name']">
+              {{ formErrors['name'] }}
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-medium">Description</label>
+            <textarea class="form-control" rows="2" placeholder="Brief description..."
+              formControlName="description"
+              [class.is-invalid]="formErrors['description']"></textarea>
+            <div class="invalid-feedback d-block" *ngIf="formErrors['description']">
+              {{ formErrors['description'] }}
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-medium">Link</label>
+            <div class="input-group">
+              <span class="input-group-text bg-white"><i class="bi bi-link-45deg text-muted"></i></span>
+              <input type="text" class="form-control border-start-0" placeholder="e.g. /inventory"
+                formControlName="link"
+                [class.is-invalid]="formErrors['link']" />
+            </div>
+            <div class="invalid-feedback d-block" *ngIf="formErrors['link']">
+              {{ formErrors['link'] }}
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-medium">Icon</label>
+            <div class="d-flex align-items-center gap-3 mb-2">
+              <div class="icon-preview bg-primary bg-opacity-10 text-primary rounded">
+                <i class="bi {{ selectedIcon }} fs-4"></i>
+              </div>
+              <span class="text-muted small">{{ selectedIcon }}</span>
+            </div>
+            <div class="input-group input-group-sm mb-2">
+              <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+              <input type="text" class="form-control border-start-0 ps-0" placeholder="Search icons..."
+                [value]="iconSearch"
+                (input)="iconSearch = $any($event.target).value" />
+            </div>
+            <div class="icon-grid">
+              <button type="button" class="icon-btn" *ngFor="let icon of filteredIcons"
+                [class.selected]="selectedIcon === icon"
+                (click)="selectIcon(icon)"
+                [title]="icon">
+                <i class="bi {{ icon }}"></i>
+              </button>
+              <p *ngIf="filteredIcons.length === 0" class="text-muted small text-center w-100 py-2 mb-0">
+                No icons found
+              </p>
+            </div>
+          </div>
+
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="isActive" formControlName="isActive" />
+            <label class="form-check-label" for="isActive">
+              <span class="badge rounded-pill" [ngClass]="(f['isActive'].value | statusBadge).class">
+                {{ (f['isActive'].value | statusBadge).label }}
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Permissions Tab -->
+        <div *ngIf="activeTab === 'permissions'">
+          <div class="alert alert-danger py-2 d-flex align-items-center gap-2 mb-3" *ngIf="permissionError">
+            <i class="bi bi-exclamation-circle-fill"></i>
+            <span>{{ permissionError }}</span>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="input-group" style="max-width: 300px">
+              <span class="input-group-text bg-white border-end-0">
+                <i class="bi bi-search text-muted"></i>
+              </span>
+              <input type="text" class="form-control border-start-0 ps-0"
+                placeholder="Search permissions..."
+                [value]="permissionSearch"
+                (input)="onPermissionSearch($any($event.target).value)" />
+            </div>
+            <div class="btn-group btn-group-sm">
+              <button type="button" class="btn btn-outline-primary"
+                (click)="onSelectAll()"
+                [disabled]="filteredPermissions.length === 0">
+                <i class="bi bi-check-all me-1"></i>Select All
+              </button>
+              <button type="button" class="btn btn-outline-secondary"
+                (click)="onClearAll()"
+                [disabled]="selectedCount === 0">
+                <i class="bi bi-x-lg me-1"></i>Clear
+              </button>
+            </div>
+          </div>
+
+          <div class="permissions-list" style="max-height: 400px; overflow-y: auto">
+            <div *ngFor="let permission of filteredPermissions"
+              class="permission-item d-flex align-items-start gap-3 p-3 border rounded mb-2"
+              [class.selected]="isSelected(permission.id)"
+              (click)="onToggle(permission.id)">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox"
+                  [checked]="isSelected(permission.id)"
+                  [id]="'perm-' + permission.id"
+                  (click)="$event.stopPropagation()"
+                  (change)="onToggle(permission.id)" />
+              </div>
+              <div class="flex-grow-1">
+                <label class="form-check-label fw-medium mb-1 d-block"
+                  [for]="'perm-' + permission.id"
+                  style="cursor: pointer">
+                  {{ permission.name }}
+                </label>
+                <small class="text-muted" *ngIf="permission.description">
+                  {{ permission.description }}
+                </small>
+              </div>
+              <span class="badge rounded-pill" [ngClass]="(permission.status | statusBadge).class">
+                {{ (permission.status | statusBadge).label }}
+              </span>
+            </div>
+            <div *ngIf="filteredPermissions.length === 0" class="text-center text-muted py-5">
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+              <span>No permissions found</span>
+            </div>
+          </div>
+
+          <div class="alert alert-info mt-3 mb-0 py-2" *ngIf="selectedCount > 0">
+            <i class="bi bi-info-circle me-2"></i>
+            <strong>{{ selectedCount }}</strong> permission{{ selectedCount !== 1 ? 's' : '' }} selected
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button class="btn btn-light" (click)="onClose()" [disabled]="saving">Cancel</button>
+        <button class="btn btn-primary" (click)="onSave()" [disabled]="form.invalid || saving">
+          <span *ngIf="saving" class="spinner-border spinner-border-sm me-2"></span>
+          <i *ngIf="!saving" class="bi bi-check-lg me-1"></i>
+          {{ saving ? 'Saving...' : (isEditMode ? 'Save Changes' : 'Add Module') }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

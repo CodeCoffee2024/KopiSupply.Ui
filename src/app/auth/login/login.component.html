@@ -1,0 +1,71 @@
+<div class="login-wrapper d-flex align-items-center justify-content-center min-vh-100 bg-light">
+  <div class="login-card card border-0 shadow-sm p-4">
+
+    <!-- Brand -->
+    <div class="text-center mb-4">
+      <div class="brand-icon bg-primary bg-opacity-10 text-primary rounded-3 mx-auto mb-3">
+        <i class="bi bi-cup-hot-fill fs-2"></i>
+      </div>
+      <h4 class="fw-bold mb-0">KopiSupply</h4>
+      <small class="text-muted">Sign in to your account</small>
+    </div>
+
+    <!-- Error -->
+    <div class="alert alert-danger py-2 d-flex align-items-center gap-2" *ngIf="error">
+      <i class="bi bi-exclamation-circle-fill"></i>
+      <span>{{ error }}</span>
+    </div>
+
+    <!-- Form -->
+    <form [formGroup]="form" (ngSubmit)="login()">
+      <div class="mb-3">
+        <label class="form-label fw-medium">Username or Email</label>
+        <div class="input-group">
+          <span class="input-group-text bg-white" [class.border-danger]="f['usernameEmail'].invalid && f['usernameEmail'].touched">
+            <i class="bi bi-person text-muted"></i>
+          </span>
+          <input type="text" class="form-control border-start-0 ps-0"
+                 placeholder="Enter username or email"
+                 formControlName="usernameEmail"
+                 [class.is-invalid]="f['usernameEmail'].invalid && f['usernameEmail'].touched" />
+        </div>
+        <div class="invalid-feedback d-block" *ngIf="f['usernameEmail'].invalid && f['usernameEmail'].touched">
+          Username or email is required
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label fw-medium">Password</label>
+        <div class="input-group">
+          <span class="input-group-text bg-white" [class.border-danger]="f['password'].invalid && f['password'].touched">
+            <i class="bi bi-lock text-muted"></i>
+          </span>
+          <input [type]="showPassword ? 'text' : 'password'"
+                 class="form-control border-start-0 border-end-0 ps-0"
+                 placeholder="Enter password"
+                 formControlName="password"
+                 [class.is-invalid]="f['password'].invalid && f['password'].touched" />
+          <button class="input-group-text bg-white border-start-0" type="button"
+                  [class.border-danger]="f['password'].invalid && f['password'].touched"
+                  (click)="showPassword = !showPassword">
+            <i class="bi text-muted" [class.bi-eye]="!showPassword" [class.bi-eye-slash]="showPassword"></i>
+          </button>
+        </div>
+        <div class="invalid-feedback d-block" *ngIf="f['password'].invalid && f['password'].touched">
+          Password is required
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100" [disabled]="loading">
+        <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+        <i *ngIf="!loading" class="bi bi-box-arrow-in-right me-2"></i>
+        {{ loading ? 'Signing in...' : 'Sign In' }}
+      </button>
+    </form>
+
+    <p class="text-center text-muted small mt-3 mb-0">
+      <i class="bi bi-info-circle me-1"></i>Use <strong>admin / admin</strong> to sign in
+    </p>
+
+  </div>
+</div>

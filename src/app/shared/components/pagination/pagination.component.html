@@ -1,0 +1,48 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+  <div class="d-flex align-items-center gap-2">
+    <span class="text-muted small">Show</span>
+    <select 
+      class="form-select form-select-sm" 
+      style="width: auto;"
+      [value]="pageSize"
+      (change)="onPageSizeChange(+$any($event.target).value)"
+    >
+      <option *ngFor="let size of pageSizes" [value]="size">{{ size }}</option>
+    </select>
+    <span class="text-muted small">entries</span>
+  </div>
+
+  <nav *ngIf="totalPages > 1">
+    <ul class="pagination pagination-sm mb-0">
+      <li class="page-item" [class.disabled]="currentPage === 1">
+        <a class="page-link" (click)="onPageChange(currentPage - 1)">
+          <i class="bi bi-chevron-left"></i>
+        </a>
+      </li>
+      <li 
+        *ngFor="let page of pages" 
+        class="page-item"
+        [class.active]="page === currentPage"
+        [class.disabled]="page === -1"
+      >
+        <a 
+          *ngIf="page !== -1" 
+          class="page-link" 
+          (click)="onPageChange(page)"
+        >
+          {{ page }}
+        </a>
+        <span *ngIf="page === -1" class="page-link">...</span>
+      </li>
+      <li class="page-item" [class.disabled]="currentPage === totalPages">
+        <a class="page-link" (click)="onPageChange(currentPage + 1)">
+          <i class="bi bi-chevron-right"></i>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <span class="text-muted small">
+    Showing {{ (currentPage - 1) * pageSize + 1 }} to {{ Math.min(currentPage * pageSize, totalCount) }} of {{ totalCount }} entries
+  </span>
+</div>

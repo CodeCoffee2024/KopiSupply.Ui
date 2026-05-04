@@ -1,0 +1,45 @@
+.sidebar {
+  width: 220px;
+  min-width: 220px;
+  transition: width 0.25s ease, min-width 0.25s ease;
+  overflow: hidden;
+
+  &.collapsed {
+    width: 60px;
+    min-width: 60px;
+
+    .label {
+      display: none;
+    }
+
+    .nav-link {
+      justify-content: center;
+      padding-left: 0;
+      padding-right: 0;
+    }
+  }
+
+  @media (max-width: 768px) {
+    position: fixed;
+    left: 0;
+    top: 56px;
+    bottom: 0;
+    z-index: 1040;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+
+    &:not(.collapsed) {
+      transform: translateX(0);
+    }
+
+    &.collapsed {
+      transform: translateX(-100%);
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar:not(.collapsed) ~ * {
+    margin-left: 0;
+  }
+}
