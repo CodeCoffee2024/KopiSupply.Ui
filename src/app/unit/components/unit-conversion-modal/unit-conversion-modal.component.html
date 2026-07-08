@@ -1,0 +1,224 @@
+<div
+  class="modal-backdrop fade show"
+  *ngIf="show"
+  (click)="onClose()"
+></div>
+<div class="modal fade show d-block" *ngIf="show" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 shadow position-relative" style="overflow: hidden">
+      <app-loading [show]="loadingConversions || savingConversion"></app-loading>
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-semibold">
+          <i class="bi bi-arrow-left-right me-2 text-primary"></i>
+          Unit Conversions
+        </h5>
+        <button
+          type="button"
+          class="btn-close"
+          (click)="onClose()"
+          [disabled]="savingConversion || loadingConversions"
+        ></button>
+      </div>
+      <div class="modal-body pt-3">
+        <!-- Conversion Error -->
+        <div
+          class="alert alert-danger py-2 d-flex align-items-center gap-2 mb-3"
+          *ngIf="conversionError"
+        >
+          <i class="bi bi-exclamation-circle-fill"></i>
+          <span>{{ conversionError }}</span>
+        </div>
+
+        <!-- Conversion Form -->
+        <div class="card mb-3" [formGroup]="conversionForm">
+          <div class="card-header bg-light">
+            <h6 class="mb-0">
+              <i class="bi bi-plus-circle me-2"></i>
+              {{ isEditingConversion ? "Edit Conversion" : "Add Conversion" }}
+            </h6>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label fw-medium">
+                  From Unit <span class="text-danger">*</span>
+                </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [value]="
+                    currentUnit
+                      ? currentUnit.name +
+                        ' (' +
+                        currentUnit.abbreviation +
+                        ')'
+                      : ''
+                  "
+                  disabled
+                />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-medium">
+                  To Unit <span class="text-danger">*</span>
+                </label>
+                <input
+                  *ngIf="isEditingConversion && editingConversionUnit"
+                  type="text"
+                  class="form-control"
+                  [value]="editingConversionUnit.name + ' (' + editingConversionUnit.abbreviation + ')'"
+                  disabled
+                />
+                <select
+                  *ngIf="!isEditingConversion"
+                  class="form-select"
+                  formControlName="unitToId"
+                  [class.is-invalid]="
+                    cf['unitToId'].invalid && cf['unitToId'].touched
+                  "
+                >
+                  <option value="">Select unit</option>
+                  <option *ngFor="let u of availableUnits" [value]="u.id">
+                    {{ u.name }} ({{ u.abbreviation }})
+                  </option>
+                </select>
+                <div
+                  class="invalid-feedback d-block"
+                  *ngIf="cf['unitToId'].invalid && cf['unitToId'].touched"
+                >
+                  To unit is required
+                </div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-medium">
+                  Factor <span class="text-danger">*</span>
+                </label>
+                <input
+                  type="number"
+                  step="0.000001"
+                  class="form-control"
+                  placeholder="e.g. 1000"
+                  formControlName="factor"
+                  [class.is-invalid]="
+                    cf['factor'].invalid && cf['factor'].touched
+                  "
+                />
+                <div
+                  class="invalid-feedback d-block"
+                  *ngIf="cf['factor'].invalid && cf['factor'].touched"
+                >
+                  Valid factor is required
+                </div>
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-medium">Remarks</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  placeholder="Additional notes..."
+                  formControlName="remarks"
+                />
+              </div>
+              <div class="col-12">
+                <button
+                  class="btn btn-sm btn-primary"
+                  (click)="isEditingConversion ? onUpdateConversion() : onAddConversion()"
+                  [disabled]="conversionForm.invalid || savingConversion"
+                >
+                  <span
+                    *ngIf="savingConversion"
+                    class="spinner-border spinner-border-sm me-2"
+                  ></span>
+                  <i *ngIf="!savingConversion" class="bi {{ isEditingConversion ? 'bi-check-lg' : 'bi-plus-lg' }} me-1"></i>{{ savingConversion ? 'Saving...' : (isEditingConversion ? 'Update' : 'Save') }}
+                </button>
+                <button
+                  *ngIf="isEditingConversion"
+                  class="btn btn-sm btn-secondary ms-2"
+                  (click)="onCancelEdit()"
+                  [disabled]="savingConversion"
+                >
+                  <i class="bi bi-x-lg me-1"></i>Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Conversions List -->
+        <div class="table-responsive">
+          <table class="table table-sm table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>From</th>
+                <th class="text-center">
+                  <i class="bi bi-arrow-right"></i>
+                </th>
+                <th>To</th>
+                <th>Factor</th>
+                <th>Remarks</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let c of conversions">
+                <td>
+                  <span
+                    class="badge bg-secondary bg-opacity-10 text-secondary"
+                  >
+                    {{ c.unitFromAbbreviation }}
+                  </span>
+                  {{ c.unitFromName }}
+                </td>
+                <td class="text-center text-muted">
+                  <i class="bi bi-arrow-right"></i>
+                </td>
+                <td>
+                  <span
+                    class="badge bg-secondary bg-opacity-10 text-secondary"
+                  >
+                    {{ c.unitToAbbreviation }}
+                  </span>
+                  {{ c.unitToName }}
+                </td>
+                <td class="fw-medium">{{ c.factor }}</td>
+                <td class="text-muted small">{{ c.remarks || "-" }}</td>
+                <td class="text-end">
+                  <button
+                    class="btn btn-sm btn-outline-secondary me-1"
+                    (click)="onEditConversion(c)"
+                    title="Edit"
+                    [disabled]="savingConversion || loadingConversions"
+                  >
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button
+                    class="btn btn-sm btn-outline-danger"
+                    (click)="onDeleteConversion(c.id)"
+                    title="Delete"
+                    [disabled]="savingConversion || loadingConversions"
+                  >
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </td>
+              </tr>
+              <tr *ngIf="conversions.length === 0">
+                <td colspan="6" class="text-center text-muted py-3">
+                  <i class="bi bi-inbox d-block mb-1"></i>
+                  No conversions added yet
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button
+          class="btn btn-light"
+          (click)="onClose()"
+          [disabled]="savingConversion || loadingConversions"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

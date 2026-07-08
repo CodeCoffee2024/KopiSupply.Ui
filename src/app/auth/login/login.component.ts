@@ -50,7 +50,15 @@ export class LoginComponent {
         window.dispatchEvent(new CustomEvent('app:login'));
       },
       error: (err) => {
-        this.error = err.message;
+        if (err.error?.error?.description) {
+          this.error = err.error.error.description;
+        } else if (err.error?.errors && Array.isArray(err.error.errors) && err.error.errors.length > 0) {
+          this.error = err.error.errors.map((e: any) => e.description).join(' ');
+        } else if (err.message) {
+          this.error = err.message;
+        } else {
+          this.error = 'Login failed. Please try again.';
+        }
         this.loading = false;
       },
     });

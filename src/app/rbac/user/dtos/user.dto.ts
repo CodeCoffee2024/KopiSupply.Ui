@@ -44,6 +44,10 @@ export interface RoleFragment {
   id: string;
   name: string;
 }
+export interface UpdatePasswordUserDto {
+  currentPassword: string;
+  newPassword: string;
+}
 
 export class UserListingFilterDto extends BaseListingFilterDto {
   sortBy?: string;

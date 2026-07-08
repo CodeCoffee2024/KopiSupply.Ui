@@ -7,7 +7,9 @@ import { AppComponent } from './app.component';
 import { LoginComponent } from './auth/login/login.component';
 import { NotificationComponent } from './shared/components/notification/notification.component';
 import { ConfirmationComponent } from './shared/components/confirmation/confirmation.component';
+import { ChangePasswordComponent } from './shared/components/change-password/change-password.component';
 import { AuthInterceptor } from './shared/interceptors/auth.interceptor';
+import { ErrorInterceptor } from './shared/interceptors/error.interceptor';
 
 @NgModule({
   declarations: [AppComponent],
@@ -18,12 +20,18 @@ import { AuthInterceptor } from './shared/interceptors/auth.interceptor';
     AppRoutingModule,
     LoginComponent,
     NotificationComponent,
-    ConfirmationComponent
+    ConfirmationComponent,
+    ChangePasswordComponent
   ],
   providers: [
     {
       provide: HTTP_INTERCEPTORS,
       useClass: AuthInterceptor,
+      multi: true
+    },
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: ErrorInterceptor,
       multi: true
     }
   ],

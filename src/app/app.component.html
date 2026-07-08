@@ -4,6 +4,16 @@
 <!-- Confirmation -->
 <app-confirmation></app-confirmation>
 
+<!-- Change Password Modal -->
+<app-change-password
+  [show]="showChangePasswordModal"
+  [saving]="changePasswordSaving"
+  [errorMessage]="changePasswordError"
+  (close)="showChangePasswordModal = false; changePasswordError = ''"
+  (save)="onChangePassword($event)"
+>
+</app-change-password>
+
 <!-- Login Screen -->
 <app-login *ngIf="!isLoggedIn"></app-login>
 
@@ -20,13 +30,31 @@
         ><span class="d-none d-sm-inline">KopiSupply</span>
       </a>
     </div>
-    <button
-      class="btn btn-sm btn-outline-secondary text-white border-secondary"
-      (click)="logout()"
-    >
-      <i class="bi bi-box-arrow-right me-1"></i
-      ><span class="d-none d-sm-inline">Logout</span>
-    </button>
+    <div class="dropdown position-relative">
+      <button
+        class="btn btn-sm btn-dark border-0 rounded-circle d-flex align-items-center justify-content-center"
+        style="width: 40px; height: 40px"
+        (click)="toggleUserDropdown()"
+      >
+        <i class="bi bi-person-circle fs-5"></i>
+      </button>
+      <ul
+        class="dropdown-menu dropdown-menu-end dropdown-menu-right"
+        [class.show]="showUserDropdown"
+      >
+        <li>
+          <a class="dropdown-item" role="button" (click)="openChangePassword()">
+            <i class="bi bi-key me-2"></i>Change Password
+          </a>
+        </li>
+        <li><hr class="dropdown-divider" /></li>
+        <li>
+          <a class="dropdown-item text-danger" role="button" (click)="logout()">
+            <i class="bi bi-box-arrow-right me-2"></i>Logout
+          </a>
+        </li>
+      </ul>
+    </div>
   </nav>
 
   <div
@@ -98,6 +126,55 @@
           >
             <i class="bi bi-people flex-shrink-0"></i>
             <span class="ms-2 label">Users</span>
+          </a>
+        </li>
+      </ul>
+      <p
+        class="text-uppercase text-secondary small fw-semibold mb-2 mt-3 label"
+      >
+        INVENTORY
+      </p>
+      <ul class="nav flex-column gap-1">
+        <li class="nav-item">
+          <a
+            class="nav-link rounded px-3 py-2 d-flex align-items-center"
+            [class.bg-primary]="activeNav === 'units'"
+            [class.text-white]="activeNav === 'units'"
+            [class.text-secondary]="activeNav !== 'units'"
+            role="button"
+            (click)="navigateTo('/units'); $event.preventDefault()"
+            [title]="sidebarCollapsed ? 'Units' : ''"
+          >
+            <i class="bi bi-rulers flex-shrink-0"></i>
+            <span class="ms-2 label">Units</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a
+            class="nav-link rounded px-3 py-2 d-flex align-items-center"
+            [class.bg-primary]="activeNav === 'product-categories'"
+            [class.text-white]="activeNav === 'product-categories'"
+            [class.text-secondary]="activeNav !== 'product-categories'"
+            role="button"
+            (click)="navigateTo('/product-categories'); $event.preventDefault()"
+            [title]="sidebarCollapsed ? 'Product Categories' : ''"
+          >
+            <i class="bi bi-tag flex-shrink-0"></i>
+            <span class="ms-2 label">Product Categories</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a
+            class="nav-link rounded px-3 py-2 d-flex align-items-center"
+            [class.bg-primary]="activeNav === 'products'"
+            [class.text-white]="activeNav === 'products'"
+            [class.text-secondary]="activeNav !== 'products'"
+            role="button"
+            (click)="navigateTo('/products'); $event.preventDefault()"
+            [title]="sidebarCollapsed ? 'Products' : ''"
+          >
+            <i class="bi bi-box-seam flex-shrink-0"></i>
+            <span class="ms-2 label">Products</span>
           </a>
         </li>
       </ul>
