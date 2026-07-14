@@ -200,7 +200,7 @@
                   </button>
                 </td>
               </tr>
-              <tr *ngIf="conversions.length === 0">
+              <tr *ngIf="conversions.length === 0 && !loadingConversions">
                 <td colspan="6" class="text-center text-muted py-3">
                   <i class="bi bi-inbox d-block mb-1"></i>
                   No conversions added yet

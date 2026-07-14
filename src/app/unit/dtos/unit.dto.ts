@@ -25,8 +25,8 @@ export class UnitResponseDto extends StatusDto {
   name!: string;
   abbreviation!: string;
   remarks?: string;
-  createdAt?: string;
-  updatedAt?: string;
+  createdOn?: string;
+  updatedOn?: string;
   conversions?: UnitConversionFragment[];
 }
 
@@ -68,8 +68,8 @@ export class UnitConversionResponseDto {
   unitToAbbreviation!: string;
   factor!: number;
   remarks?: string;
-  createdAt?: string;
-  updatedAt?: string;
+  createdOn?: string;
+  updatedOn?: string;
 }
 
 export class UnitListingFilterDto extends BaseListingFilterDto {

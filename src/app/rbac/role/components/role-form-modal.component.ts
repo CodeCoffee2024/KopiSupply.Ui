@@ -1,13 +1,14 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { LoadingComponent } from '../../../shared/components/loading/loading.component';
 import { StatusBadgePipe } from '../../../shared/pipes/status-badge.pipe';
 import { ModuleResponseDto } from '../../module/dtos/module.dto';
 
 @Component({
   selector: 'app-role-form-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, StatusBadgePipe],
+  imports: [CommonModule, ReactiveFormsModule, StatusBadgePipe, LoadingComponent],
   templateUrl: './role-form-modal.component.html',
   styles: []
 })

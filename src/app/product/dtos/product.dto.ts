@@ -3,6 +3,7 @@ import { StatusDto } from '../../shared/dtos/base.dto';
 
 export class CreateProductDto {
   name: string;
+  description?: string;
   price: number;
   reorderPoint: number;
   quantity: number;
@@ -14,6 +15,7 @@ export class CreateProductDto {
 
 export interface UpdateProductDto {
   name?: string;
+  description?: string;
   price?: number;
   reorderPoint?: number;
   quantity?: number;
@@ -29,21 +31,18 @@ export class ProductResponseDto extends StatusDto {
   price!: number;
   reorderPoint!: number;
   quantity!: number;
-  unitId!: string;
-  unitName!: string;
-  unitAbbreviation!: string;
-  productCategoryId!: string;
-  productCategoryName!: string;
+  description?: string;
   remarks?: string;
-  createdAt?: string;
-  updatedAt?: string;
-  createdBy?: string;
-  updatedBy?: string;
+  createdOn?: string;
+  updatedOn?: string;
+
+  unit!: { id: string; name: string; abbreviation: string };
+  productCategory!: { id: string; name: string };
 }
 
 export class ProductListingFilterDto extends BaseListingFilterDto {
-  unitId?: string;
-  productCategoryId?: string;
+  unitIds?: string;
+  productCategoryIds?: string;
   sortBy?: string;
   sortDirection?: 'asc' | 'desc';
 }

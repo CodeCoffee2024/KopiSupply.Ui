@@ -128,10 +128,8 @@
             </button>
           </td>
         </tr>
-        <tr *ngIf="filtered.length === 0">
-          <td colspan="6" class="text-center text-muted py-5">
-            <i class="bi bi-inbox fs-3 d-block mb-2"></i>No modules found
-          </td>
+        <tr *ngIf="filtered.length === 0 && !loading">
+          <td colspan="5" class="text-center text-muted py-4">No modules found</td>
         </tr>
       </tbody>
     </table>

@@ -12,7 +12,7 @@
 </div>
 
 <!-- Filters -->
-<div class="card shadow-sm border-0 mb-3">
+<div class="card shadow-sm border-0 mb-3 filter-card">
   <div class="card-body py-2">
     <div class="row g-2 align-items-center">
       <div class="col-12 col-md-3">
@@ -29,35 +29,81 @@
           />
         </div>
       </div>
-      <div class="col-4 col-md-2">
-        <select
-          class="form-select"
-          [value]="filterCategoryId"
-          (change)="filterCategoryId = $any($event.target).value; loadProducts(true)"
+      <div class="col-4 col-md-2 position-relative">
+        <button
+          type="button"
+          class="btn btn-outline-secondary w-100 d-flex justify-content-between align-items-center"
+          (click)="$event.stopPropagation(); showCategoryDropdown = !showCategoryDropdown; showUnitDropdown = false"
         >
-          <option value="all">All Categories</option>
-          <option *ngFor="let c of categories" [value]="c.id">
-            {{ c.name }}
-          </option>
-        </select>
+          <span class="text-truncate small">
+            {{ filterCategoryIds.size ? filterCategoryIds.size + ' categor' + (filterCategoryIds.size === 1 ? 'y' : 'ies') : 'All Categories' }}
+          </span>
+          <i class="bi bi-chevron-down ms-1"></i>
+        </button>
+        <div
+          *ngIf="showCategoryDropdown"
+          class="dropdown-menu show w-100 p-2"
+          style="max-height:260px;overflow-y:auto;z-index:1050"
+          (click)="$event.stopPropagation()"
+        >
+          <input
+            type="text"
+            class="form-control form-control-sm mb-2"
+            placeholder="Search categories..."
+            [value]="categorySearch"
+            (input)="categorySearch = $any($event.target).value"
+          />
+          <div *ngFor="let c of filteredCategoryOptions" class="d-flex align-items-center gap-2 px-2 py-1" style="cursor:pointer" (click)="toggleCategoryFilter(c.id)">
+            <input class="flex-shrink-0" type="checkbox" [id]="'cat-'+c.id" [checked]="filterCategoryIds.has(c.id)" (change)="$event.stopPropagation()" style="width:16px;height:16px;cursor:pointer" />
+            <label class="mb-0" [for]="'cat-'+c.id" style="cursor:pointer">{{ c.name }}</label>
+          </div>
+          <div *ngIf="filteredCategoryOptions.length === 0" class="text-muted small px-2">No results</div>
+          <div class="border-top mt-1 pt-1 px-1" *ngIf="filterCategoryIds.size > 0">
+            <button class="btn btn-link btn-sm p-0 text-danger" (click)="clearCategoryFilter()">Clear selection</button>
+          </div>
+        </div>
       </div>
-      <div class="col-4 col-md-2">
-        <select
-          class="form-select"
-          [value]="filterUnitId"
-          (change)="filterUnitId = $any($event.target).value; loadProducts(true)"
+      <div class="col-4 col-md-2 position-relative">
+        <button
+          type="button"
+          class="btn btn-outline-secondary w-100 d-flex justify-content-between align-items-center"
+          (click)="$event.stopPropagation(); showUnitDropdown = !showUnitDropdown; showCategoryDropdown = false"
         >
-          <option value="all">All Units</option>
-          <option *ngFor="let u of units" [value]="u.id">
-            {{ u.name }}
-          </option>
-        </select>
+          <span class="text-truncate small">
+            {{ filterUnitIds.size ? filterUnitIds.size + ' unit' + (filterUnitIds.size === 1 ? '' : 's') : 'All Units' }}
+          </span>
+          <i class="bi bi-chevron-down ms-1"></i>
+        </button>
+        <div
+          *ngIf="showUnitDropdown"
+          class="dropdown-menu show w-100 p-2"
+          style="max-height:260px;overflow-y:auto;z-index:1050"
+          (click)="$event.stopPropagation()"
+        >
+          <input
+            type="text"
+            class="form-control form-control-sm mb-2"
+            placeholder="Search units..."
+            [value]="unitSearch"
+            (input)="unitSearch = $any($event.target).value"
+          />
+          <div *ngFor="let u of filteredUnitOptions" class="d-flex align-items-center gap-2 px-2 py-1" style="cursor:pointer" (click)="toggleUnitFilter(u.id)">
+            <input class="flex-shrink-0" type="checkbox" [id]="'unit-'+u.id" [checked]="filterUnitIds.has(u.id)" (change)="$event.stopPropagation()" style="width:16px;height:16px;cursor:pointer" />
+            <label class="mb-0" [for]="'unit-'+u.id" style="cursor:pointer">{{ u.name }}</label>
+          </div>
+          <div *ngIf="filteredUnitOptions.length === 0" class="text-muted small px-2">No results</div>
+          <div class="border-top mt-1 pt-1 px-1" *ngIf="filterUnitIds.size > 0">
+            <button class="btn btn-link btn-sm p-0 text-danger" (click)="clearUnitFilter()">Clear selection</button>
+          </div>
+        </div>
       </div>
       <div class="col-4 col-md-2">
         <select
           class="form-select"
           [value]="filterStatus"
-          (change)="filterStatus = $any($event.target).value; loadProducts(true)"
+          (change)="
+            filterStatus = $any($event.target).value; loadProducts(true)
+          "
         >
           <option value="all">All Status</option>
           <option value="activ">Active</option>
@@ -113,6 +159,7 @@
               (sortChange)="onSort($event)"
             ></app-sortable-header>
           </th>
+          <th class="d-none d-md-table-cell">Category</th>
           <th class="d-none d-md-table-cell">Unit</th>
           <th class="text-center">
             <app-sortable-header
@@ -133,7 +180,9 @@
           <td class="text-end">
             <span
               class="badge"
-              [ngClass]="p.quantity <= p.reorderPoint ? 'bg-danger' : 'bg-success'"
+              [ngClass]="
+                p.quantity <= p.reorderPoint ? 'bg-danger' : 'bg-success'
+              "
             >
               {{ p.quantity }}
             </span>
@@ -142,10 +191,15 @@
             {{ p.reorderPoint }}
           </td>
           <td class="d-none d-md-table-cell">
+            <span class="badge bg-primary bg-opacity-10 text-primary">{{
+              p.productCategory.name
+            }}</span>
+          </td>
+          <td class="d-none d-md-table-cell">
             <span class="badge bg-secondary bg-opacity-10 text-secondary">
-              {{ p.unitAbbreviation }}
+              {{ p.unit.abbreviation }}
             </span>
-            <small class="text-muted ms-1">{{ p.unitName }}</small>
+            <small class="text-muted ms-1">{{ p.unit.name }}</small>
           </td>
           <td class="text-center">
             <span
@@ -172,9 +226,9 @@
             </button>
           </td>
         </tr>
-        <tr *ngIf="filtered.length === 0">
-          <td colspan="8" class="text-center text-muted py-5">
-            <i class="bi bi-inbox fs-3 d-block mb-2"></i>No products found
+        <tr *ngIf="filtered.length === 0 && !loading">
+          <td colspan="9" class="text-center text-muted py-4">
+            No products found
           </td>
         </tr>
       </tbody>
@@ -200,7 +254,11 @@
 ></div>
 <div class="modal fade show d-block" *ngIf="showModal" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered modal-lg">
-    <div class="modal-content border-0 shadow">
+    <div
+      class="modal-content border-0 shadow position-relative"
+      style="overflow: hidden"
+    >
+      <app-loading [show]="saving"></app-loading>
       <div class="modal-header border-0 pb-0">
         <h5 class="modal-title fw-semibold">
           <i
@@ -250,6 +308,22 @@
               {{ formErrors["name"] }}
             </div>
           </div>
+          <div class="col-12">
+            <label class="form-label fw-medium">Description</label>
+            <textarea
+              class="form-control"
+              rows="2"
+              placeholder="Product description..."
+              formControlName="description"
+              [class.is-invalid]="formErrors['description']"
+            ></textarea>
+            <div
+              class="invalid-feedback d-block"
+              *ngIf="formErrors['description']"
+            >
+              {{ formErrors["description"] }}
+            </div>
+          </div>
           <div class="col-md-4">
             <label class="form-label fw-medium">
               Price <span class="text-danger">*</span>
@@ -263,7 +337,8 @@
                 placeholder="0.00"
                 formControlName="price"
                 [class.is-invalid]="
-                  (f['price'].invalid && f['price'].touched) || formErrors['price']
+                  (f['price'].invalid && f['price'].touched) ||
+                  formErrors['price']
                 "
               />
             </div>
@@ -287,7 +362,8 @@
               placeholder="0"
               formControlName="quantity"
               [class.is-invalid]="
-                (f['quantity'].invalid && f['quantity'].touched) || formErrors['quantity']
+                (f['quantity'].invalid && f['quantity'].touched) ||
+                formErrors['quantity']
               "
             />
             <div
@@ -296,7 +372,10 @@
             >
               Valid quantity is required
             </div>
-            <div class="invalid-feedback d-block" *ngIf="formErrors['quantity']">
+            <div
+              class="invalid-feedback d-block"
+              *ngIf="formErrors['quantity']"
+            >
               {{ formErrors["quantity"] }}
             </div>
           </div>
@@ -335,7 +414,9 @@
               class="form-select"
               formControlName="productCategoryId"
               [class.is-invalid]="
-                (f['productCategoryId'].invalid && f['productCategoryId'].touched) || formErrors['productCategoryId']
+                (f['productCategoryId'].invalid &&
+                  f['productCategoryId'].touched) ||
+                formErrors['productCategoryId']
               "
             >
               <option value="">Select category</option>
@@ -345,11 +426,16 @@
             </select>
             <div
               class="invalid-feedback d-block"
-              *ngIf="f['productCategoryId'].invalid && f['productCategoryId'].touched"
+              *ngIf="
+                f['productCategoryId'].invalid && f['productCategoryId'].touched
+              "
             >
               Category is required
             </div>
-            <div class="invalid-feedback d-block" *ngIf="formErrors['productCategoryId']">
+            <div
+              class="invalid-feedback d-block"
+              *ngIf="formErrors['productCategoryId']"
+            >
               {{ formErrors["productCategoryId"] }}
             </div>
           </div>
@@ -361,7 +447,8 @@
               class="form-select"
               formControlName="unitId"
               [class.is-invalid]="
-                (f['unitId'].invalid && f['unitId'].touched) || formErrors['unitId']
+                (f['unitId'].invalid && f['unitId'].touched) ||
+                formErrors['unitId']
               "
             >
               <option value="">Select unit</option>
@@ -388,10 +475,7 @@
               formControlName="remarks"
               [class.is-invalid]="formErrors['remarks']"
             ></textarea>
-            <div
-              class="invalid-feedback d-block"
-              *ngIf="formErrors['remarks']"
-            >
+            <div class="invalid-feedback d-block" *ngIf="formErrors['remarks']">
               {{ formErrors["remarks"] }}
             </div>
           </div>
@@ -433,7 +517,9 @@
             class="spinner-border spinner-border-sm me-2"
           ></span>
           <i *ngIf="!saving" class="bi bi-check-lg me-1"></i>
-          {{ saving ? "Saving..." : isEditMode ? "Save Changes" : "Add Product" }}
+          {{
+            saving ? "Saving..." : isEditMode ? "Save Changes" : "Add Product"
+          }}
         </button>
       </div>
     </div>

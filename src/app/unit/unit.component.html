@@ -143,10 +143,8 @@
             </button>
           </td>
         </tr>
-        <tr *ngIf="filtered.length === 0">
-          <td colspan="7" class="text-center text-muted py-5">
-            <i class="bi bi-inbox fs-3 d-block mb-2"></i>No units found
-          </td>
+        <tr *ngIf="filtered.length === 0 && !loading">
+          <td colspan="7" class="text-center text-muted py-4">No units found</td>
         </tr>
       </tbody>
     </table>

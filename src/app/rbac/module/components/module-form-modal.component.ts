@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { StatusBadgePipe } from '../../../shared/pipes/status-badge.pipe';
 import { PermissionResponseDto } from '../../permission/dtos/permission.dto';
+import { LoadingComponent } from '../../../shared/components/loading/loading.component';
 
 const ICONS = [
   'bi-grid', 'bi-speedometer2', 'bi-box', 'bi-bag', 'bi-cart', 'bi-people',
@@ -19,8 +20,8 @@ const ICONS = [
 @Component({
   selector: 'app-module-form-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, StatusBadgePipe],
   templateUrl: './module-form-modal.component.html',
+  imports: [CommonModule, ReactiveFormsModule, StatusBadgePipe, LoadingComponent],
   styles: []
 })
 export class ModuleFormModalComponent implements OnChanges {

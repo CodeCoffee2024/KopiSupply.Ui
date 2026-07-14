@@ -17,8 +17,8 @@ export class ProductCategoryResponseDto extends StatusDto {
   id!: string;
   name!: string;
   description?: string;
-  createdAt?: string;
-  updatedAt?: string;
+  createdOn?: string;
+  updatedOn?: string;
 }
 
 export class ProductCategoryListingFilterDto extends BaseListingFilterDto {

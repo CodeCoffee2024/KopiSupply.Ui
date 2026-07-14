@@ -1,7 +1,8 @@
 <div class="modal-backdrop fade show" *ngIf="show" (click)="onClose()"></div>
 <div class="modal fade show d-block" *ngIf="show" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered modal-lg">
-    <div class="modal-content border-0 shadow">
+    <div class="modal-content border-0 shadow position-relative" style="overflow: hidden">
+      <app-loading [show]="saving"></app-loading>
       <div class="modal-header border-0 pb-0">
         <h5 class="modal-title fw-semibold">
           <i class="bi {{ isEditMode ? 'bi-pencil-square' : 'bi-plus-circle' }} me-2 text-primary"></i>

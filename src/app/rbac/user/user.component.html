@@ -155,10 +155,8 @@
             </button>
           </td>
         </tr>
-        <tr *ngIf="filtered.length === 0">
-          <td colspan="7" class="text-center text-muted py-5">
-            <i class="bi bi-inbox fs-3 d-block mb-2"></i>No users found
-          </td>
+        <tr *ngIf="filtered.length === 0 && !loading">
+          <td colspan="7" class="text-center text-muted py-4">No users found</td>
         </tr>
       </tbody>
     </table>
@@ -183,7 +181,8 @@
 ></div>
 <div class="modal fade show d-block" *ngIf="showModal" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered modal-lg">
-    <div class="modal-content border-0 shadow">
+    <div class="modal-content border-0 shadow position-relative" style="overflow: hidden">
+      <app-loading [show]="saving"></app-loading>
       <div class="modal-header border-0 pb-0">
         <h5 class="modal-title fw-semibold">
           <i
